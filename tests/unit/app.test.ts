@@ -7,7 +7,7 @@ import { estimateTiming, Timing } from '../../engine/core/timing.ts'
 import { IPHONE_ASPECT, iphoneGeometry, iphoneHeightForWidth } from '../../engine/kit/iphone.ts'
 import { CHANGE_DURATION, changeFrame, changeLength, momentum, type ScreenChange } from '../../engine/kit/mobile.ts'
 import { appIntro, appPromo, planPromo, stepAt, tourDuration, tourTimes, type AppStep } from '../../engine/templates/app.ts'
-import { resolveTemplate, tsString } from '../../cli/commands/new.ts'
+import { commentText, resolveTemplate, tsString } from '../../cli/commands/new.ts'
 
 const empty = () => new Timing({ version: 1, source: 'manual', words: [], sentences: [], sections: [] })
 const at = (a: unknown) => (typeof a === 'number' ? a : 0)
@@ -214,5 +214,6 @@ describe('mvs new helpers', () => {
     expect(tsString('a\\b')).toBe('a\\\\b')
     expect(tsString('A\nB\r\tC')).toBe('A B C')
     expect(tsString('A */ B')).toBe('A *\\/ B') // cannot end the JSDoc comment it lands in
+    expect(commentText("Finn's */ App\n")).toBe("Finn's *\\/ App")
   })
 })

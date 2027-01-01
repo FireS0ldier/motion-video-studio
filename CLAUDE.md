@@ -78,13 +78,15 @@ export default defineScene({
     kit.background(g, { kind: 'mesh' })          // always paint a background first
     g.camera(kit.drift(f))                        // keep shots alive: slow push + float
     const { s } = kit.responsive(f.stage)         // size multiplier for any format
+    const w = Math.min(1200 * s, f.stage.title.w), h = w * 0.62   // scales with the format, stays in the frame
+    const y = f.stage.cy + 90 * s                 // browser centre; the headline sits above it
     g.text('Every metric. **Live.**', {
-      x: f.stage.cx, y: f.stage.cy - 200 * s, style: 'h1', size: 96 * s,
+      x: f.stage.cx, y: y - h / 2 - 70 * s, style: 'h1', size: 96 * s,
       anim: { preset: 'mask', sync: 'voice' },     // each word appears when spoken
     })
     const p = f.in('dashboard', 0.7)              // 0..1 when "dashboard" is spoken
-    g.layer({ w: 1200, h: 740, y: f.stage.cy + 120 * s, rotateY: -16 * (1 - p), opacity: p, pad: 80, light: 0.5 }, (lg) => {
-      kit.browser(lg, { x: 600, y: 370, w: 1200, h: 740, url: 'app.acme.com' }, (sc) =>
+    g.layer({ w, h, y, rotateY: -16 * (1 - p), opacity: p, pad: 80, light: 0.5 }, (lg) => {
+      kit.browser(lg, { x: w / 2, y: h / 2, w, h, url: 'app.acme.com' }, (sc) =>
         lg.image('screens/dashboard.png', { x: sc.x + sc.w / 2, y: sc.y + sc.h / 2, w: sc.w, h: sc.h }))
     })
   },

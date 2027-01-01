@@ -40,6 +40,9 @@ export const oneLine = (s: string) => s.replace(/[\u0000-\u001f\u007f\u2028\u202
 /** Escapes a value for a single-quoted TypeScript string (and keeps it from ending a comment). */
 export const tsString = (s: string) => oneLine(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\*\//g, '*\\/')
 
+/** A value inside a TypeScript comment: one line that cannot end the comment. */
+export const commentText = (s: string) => oneLine(s).replace(/\*\//g, '*\\/')
+
 function walk(dir: string, out: string[] = []): string[] {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n)
@@ -72,7 +75,8 @@ export async function newCommand(a: Args) {
   for (const file of walk(dest)) {
     if (!/\.(ts|md|json|txt)$/.test(file)) continue
     const text = readFileSync(file, 'utf8')
-    let next = text.replaceAll('{{id}}', id).replaceAll('{{title}}', file.endsWith('.ts') ? tsString(title) : title)
+    let next = text.replaceAll('{{id}}', id)
+    next = file.endsWith('.ts') ? next.split('\n').map((l) => l.replaceAll('{{title}}', /^\s*(\*|\/\/|\/\*)/.test(l) ? commentText(title) : tsString(title))).join('\n') : next.replaceAll('{{title}}', title)
     if (format && file.endsWith('project.ts')) next = next.replace(/format: '[a-z0-9]+'/, `format: '${format}'`)
     if (next !== text) writeFileSync(file, next)
   }
