@@ -60,13 +60,18 @@ export interface PhoneOptions {
   h: number
   color?: string
   shadow?: ShadowInput
-  /** Draw the status bar (time, battery). */
+  /** Draw the status bar (time, battery). Turn it off for real screenshots, which have their own. */
   statusBar?: boolean
+  /** Draw the Dynamic Island (default true). */
+  island?: boolean
   theme?: 'dark' | 'light'
   opacity?: number
 }
 
-/** Modern phone with dynamic island, centered on (x, y). Returns the screen rect. */
+/**
+ * Modern phone with dynamic island, centered on (x, y). Returns the screen rect.
+ * For real iPhone screenshots use kit.iphone: its screen takes the image's exact aspect.
+ */
 export function phone(g: Graphics, o: PhoneOptions, content?: (screen: Rect) => void): Rect {
   const h = o.h
   const w = h * 0.4615
@@ -96,7 +101,7 @@ export function phone(g: Graphics, o: PhoneOptions, content?: (screen: Rect) => 
       }
     })
     // dynamic island
-    g.rect({ x: o.x, y: screen.y + h * 0.032, w: w * 0.3, h: h * 0.036, radius: 'pill', fill: '#000' })
+    if (o.island !== false) g.rect({ x: o.x, y: screen.y + h * 0.032, w: w * 0.3, h: h * 0.036, radius: 'pill', fill: '#000' })
   })
   return screen
 }

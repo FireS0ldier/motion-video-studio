@@ -10,6 +10,8 @@
 export { responsive, row, grid, split, center, fitBox, inset, type Responsive } from './layout.ts'
 export { background, meshGradient, gridLines, dots, aurora, particles, sheen, type BackgroundOptions, type BackgroundKind } from './backgrounds.ts'
 export { browser, phone, glass, type BrowserOptions, type PhoneOptions } from './devices.ts'
+export { iphone, iphoneGeometry, iphoneHeightForWidth, IPHONE_ASPECT, type IPhoneOptions, type IPhoneGeometry, type IPhoneFinish } from './iphone.ts'
+export { touch, spotlight, appIcon, storeBadge, changeFrame, changeLength, momentum, CHANGE_DURATION, type ScreenChange, type ChangeFrame, type ScreenPlacement, type StoreBadgeOptions } from './mobile.ts'
 export { card, button, pill, toggle, avatar, progressBar, check, toast, cursorPath, cursor, type ButtonOptions, type CursorState } from './ui.ts'
 export { barChart, lineChart, donut, ring, counter, formatNumber, type BarChartOptions, type LineChartOptions } from './charts.ts'
 export { codeBlock, terminal, tokenizeLine, codeTheme, type CodeOptions, type TerminalLine, type Token, type TokenType } from './code.ts'

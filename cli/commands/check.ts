@@ -39,7 +39,10 @@ function walk(dir: string, out: string[] = []): string[] {
 
 async function staticChecks(p: ProjectPaths, m: Manifest): Promise<Finding[]> {
   const f: Finding[] = []
-  if (!existsSync(p.script)) f.push({ level: 'warn', message: 'no script.md — voiceover lookups (f.word, cut, section) cannot work' })
+  if (!existsSync(p.script)) {
+    if (m.audio.voiceover) f.push({ level: 'warn', message: 'no script.md — voiceover lookups (f.word, cut, section) cannot work' })
+    else f.push({ level: 'info', message: 'no script.md — music-only video, scenes are timed in seconds' })
+  }
   if (m.timing.stale) f.push({ level: 'error', message: 'data/timing.json is stale (script.md changed) — run `mvs align`' })
   if (m.timing.source === 'estimate' && m.audio.voiceover && existsSync(join(p.dir, m.audio.voiceover.src))) f.push({ level: 'warn', message: 'timing is an estimate although a voiceover exists — run `mvs align`' })
   if (m.audio.voiceover) {
