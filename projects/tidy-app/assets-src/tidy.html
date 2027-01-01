@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <!-- Fictional "Tidy" planner app: generates the demo's iPhone screenshots (402×874 pt @3x). -->
+    <style>
+      @font-face { font-family: 'Inter'; src: url('../../../node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2') format('woff2'); font-weight: 100 900; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      :root { --bg: #f6f4f0; --card: #ffffff; --text: #1d1b19; --muted: #8b857d; --line: #ebe7e1; --coral: #ff6b4a; --amber: #ffb03a; --sage: #4fb286; --sky: #4a8dff; --plum: #9a6bff; }
+      body { width: 402px; font-family: Inter, system-ui, sans-serif; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; overflow: hidden; }
+      .screen { position: relative; width: 402px; min-height: 874px; padding: 0 20px 34px; }
+      .status { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 0 30px; font-weight: 640; font-size: 17px; letter-spacing: -0.01em; }
+      .status .right { display: flex; gap: 6px; align-items: center; }
+      .sig { display: flex; gap: 2px; align-items: flex-end; height: 12px; } .sig i { width: 3px; background: currentColor; border-radius: 1px; }
+      .bat { width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; padding: 1.5px; opacity: .9 } .bat i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 2px; }
+      .nav { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 14px; }
+      .nav h1 { font-size: 32px; font-weight: 780; letter-spacing: -0.03em; }
+      .nav .sub { color: var(--muted); font-size: 15px; font-weight: 520; margin-top: 2px; }
+      .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #ffb03a, #ff6b4a); color: #fff; display: grid; place-items: center; font-weight: 700; }
+      .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 18px; }
+      .day { background: var(--card); border-radius: 16px; padding: 10px 0 9px; text-align: center; box-shadow: 0 1px 0 var(--line); }
+      .day b { display: block; font-size: 18px; font-weight: 700; margin-top: 3px; } .day span { font-size: 12px; color: var(--muted); font-weight: 600; }
+      .day.on { background: var(--text); color: #fff; } .day.on span { color: #bdb6ad; }
+      .day .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--coral); margin: 5px auto 0; } .day.on .dot { background: var(--amber); }
+      .sec { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 4px 10px; display: flex; justify-content: space-between; }
+      .task { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 18px; padding: 15px 16px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+      .chk { width: 26px; height: 26px; border-radius: 50%; border: 2.2px solid #d5cfc6; flex: none; display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 800; }
+      .task.done .chk { background: var(--sage); border-color: var(--sage); } .task.done .t { color: var(--muted); text-decoration: line-through; }
+      .t { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; } .m { font-size: 13px; color: var(--muted); margin-top: 3px; font-weight: 520; }
+      .tag { margin-left: auto; font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 10px; }
+      .fab { position: absolute; right: 24px; bottom: 96px; width: 64px; height: 64px; border-radius: 22px; background: var(--coral); color: #fff; display: grid; place-items: center; font-size: 36px; font-weight: 400; box-shadow: 0 10px 24px rgba(255,107,74,.35); }
+      .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: rgba(255,255,255,.92); border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding-top: 10px; font-size: 11px; font-weight: 600; color: var(--muted); }
+      .tabs div { display: flex; flex-direction: column; align-items: center; gap: 4px; } .tabs .on { color: var(--coral); } .tabs i { width: 24px; height: 22px; border-radius: 7px; background: currentColor; opacity: .85; }
+      .modal { background: #fff; min-height: 874px; }
+      .mhead { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 24px; font-size: 17px; }
+      .mhead b { font-weight: 700; } .mhead span { color: var(--coral); font-weight: 600; }
+      .field { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; padding: 6px 0 16px; border-bottom: 1px solid var(--line); }
+      .caret { display: inline-block; width: 2.5px; height: 28px; background: var(--coral); vertical-align: -5px; margin-left: 2px; }
+      .note { color: var(--muted); font-size: 16px; padding: 14px 0 22px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+      .chip { padding: 10px 14px; border-radius: 14px; background: var(--bg); font-size: 15px; font-weight: 600; }
+      .chip.on { background: #ffe9e3; color: #d94a2b; }
+      .row { display: flex; justify-content: space-between; padding: 16px 2px; border-bottom: 1px solid var(--line); font-size: 16px; font-weight: 560; } .row span { color: var(--muted); }
+      .btn { position: absolute; left: 20px; right: 20px; bottom: 40px; height: 58px; border-radius: 18px; background: var(--coral); color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 700; }
+      .focus { background: #1b1a2e; color: #fff; }
+      .focus .status { color: #fff; }
+      .ring { width: 300px; height: 300px; margin: 70px auto 30px; border-radius: 50%; background: conic-gradient(var(--amber) 0 72%, rgba(255,255,255,.1) 72% 100%); display: grid; place-items: center; }
+      .ring div { width: 268px; height: 268px; border-radius: 50%; background: #1b1a2e; display: grid; place-items: center; text-align: center; }
+      .ring b { font-size: 64px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } .ring span { display: block; color: #a9a4c9; font-size: 15px; margin-top: 4px; font-weight: 560; }
+      .ftask { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 8px; } .fsub { text-align: center; color: #a9a4c9; font-size: 15px; }
+      .fbtns { display: flex; gap: 14px; justify-content: center; margin-top: 46px; } .fbtns div { width: 150px; height: 56px; border-radius: 18px; display: grid; place-items: center; font-weight: 700; font-size: 17px; background: rgba(255,255,255,.1); } .fbtns .p { background: var(--amber); color: #1b1a2e; }
+      .card { background: var(--card); border-radius: 22px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+      .big { font-size: 44px; font-weight: 780; letter-spacing: -0.03em; } .cap { color: var(--muted); font-size: 14px; font-weight: 560; }
+      .bars { display: flex; align-items: flex-end; gap: 10px; height: 150px; margin-top: 16px; } .bars div { flex: 1; border-radius: 10px 10px 4px 4px; background: #efe9e1; position: relative; } .bars div.hot { background: linear-gradient(180deg, #ffb03a, #ff6b4a); }
+      .bars span { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--muted); font-weight: 600; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; } .grid2 .card { margin: 0; }
+      .streak { display: flex; gap: 6px; margin-top: 12px; } .streak i { flex: 1; height: 30px; border-radius: 8px; background: #ffe2d9; } .streak i.on { background: var(--coral); }
+      .lbl { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 8px; }
+      .icon { width: 1024px; height: 1024px; background: radial-gradient(120% 120% at 20% 10%, #ffb03a 0%, #ff6b4a 55%, #e8442a 100%); display: grid; place-items: center; }
+      .icon .sq { width: 560px; height: 560px; border-radius: 150px; background: rgba(255,255,255,.96); display: grid; place-items: center; box-shadow: 0 30px 80px rgba(120,20,0,.25); }
+      .icon .tick { width: 300px; height: 170px; border-left: 64px solid #ff6b4a; border-bottom: 64px solid #ff6b4a; transform: rotate(-45deg) translate(20px, -40px); border-radius: 0 0 0 26px; }
+      .wire { background: #eceae6; } .wire .blk { background: #d9d5ce; border-radius: 16px; margin-bottom: 12px; } .wire .name { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-size: 22px; font-weight: 700; color: #8b857d; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const status = `<div class="status"><span>9:41</span><span class="right"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="bat"><i></i></span></span></div>`
+      const tasks = (doneUpTo = -1, extra = false) => {
+        const list = [
+          ['Call the landlord', '10:00 · Home', '#ffe9e3', '#d94a2b', 'Home'],
+          ['Finish slide deck', '12:30 · Work', '#e6efff', '#2f6fe0', 'Work'],
+          ['Gym: leg day', '18:00 · Health', '#e3f4ec', '#2f8f64', 'Health'],
+          ['Buy birthday gift for Sam', 'Anytime', '#f1e9ff', '#7a4fe0', 'Life'],
+          ['Plan weekend trip', 'Anytime', '#fff3df', '#c27a00', 'Life'],
+        ]
+        const rows = (extra ? [['Water the plants', 'Just added', '#e3f4ec', '#2f8f64', 'Home'], ...list] : list)
+        return rows.map((r, i) => `<div class="task ${i <= doneUpTo ? 'done' : ''}"><div class="chk">${i <= doneUpTo ? '✓' : ''}</div><div><div class="t">${r[0]}</div><div class="m">${r[1]}</div></div><span class="tag" style="background:${r[2]};color:${r[3]}">${r[4]}</span></div>`).join('')
+      }
+      const week = (doneUpTo, extra) => `<div class="screen">${status}
+        <div class="nav"><div><h1>This week</h1><div class="sub">5 tasks today · 3 done this week</div></div><div class="avatar">F</div></div>
+        <div class="days">${['Mon 12', 'Tue 13', 'Wed 14', 'Thu 15', 'Fri 16', 'Sat 17', 'Sun 18'].map((d, i) => `<div class="day ${i === 2 ? 'on' : ''}"><span>${d.split(' ')[0]}</span><b>${d.split(' ')[1]}</b>${[0, 2, 3, 5].includes(i) ? '<div class="dot"></div>' : '<div style="height:10px"></div>'}</div>`).join('')}</div>
+        <div class="sec"><span>Today</span><span>Wed 14</span></div>${tasks(doneUpTo, extra)}
+        <div class="sec"><span>Tomorrow</span><span>2 tasks</span></div>
+        <div class="task"><div class="chk"></div><div><div class="t">Dentist</div><div class="m">09:15 · Health</div></div></div>
+        <div class="fab">+</div>
+        <div class="tabs"><div class="on"><i></i>Week</div><div><i></i>Focus</div><div><i></i>Stats</div><div><i></i>Settings</div></div></div>`
+      const screens = {
+        week: () => week(-1, false),
+        add: () => `<div class="screen modal">${status}
+          <div class="mhead"><span>Cancel</span><b>New task</b><span style="opacity:.4">Add</span></div>
+          <div class="field">Water the plants<span class="caret"></span></div>
+          <div class="note">Add a note…</div>
+          <div class="sec" style="margin-top:0">When</div>
+          <div class="chips"><span class="chip on">Today</span><span class="chip">Tomorrow</span><span class="chip">This weekend</span><span class="chip">Pick a date</span></div>
+          <div class="sec">List</div>
+          <div class="chips"><span class="chip on">🏠 Home</span><span class="chip">💼 Work</span><span class="chip">🌿 Health</span><span class="chip">✨ Life</span></div>
+          <div class="row">Remind me<span>18:30</span></div><div class="row">Repeat<span>Every week</span></div>
+          <div class="btn">Add task</div></div>`,
+        focus: () => `<div class="screen focus">${status}
+          <div class="nav" style="justify-content:center"><div class="sub" style="color:#a9a4c9;font-weight:650;letter-spacing:.08em;text-transform:uppercase;font-size:13px">Focus session</div></div>
+          <div class="ring"><div><div><b>18:04</b><span>of 25 minutes</span></div></div></div>
+          <div class="ftask">Finish slide deck</div><div class="fsub">Work · session 2 of 4</div>
+          <div class="fbtns"><div>Pause</div><div class="p">Done</div></div>
+          <div style="margin-top:56px;text-align:center;color:#a9a4c9;font-size:14px">🔕 Notifications silenced until 10:25</div></div>`,
+        stats: () => `<div class="screen" style="min-height:1800px">${status}
+          <div class="nav"><div><h1>Progress</h1><div class="sub">Week 20 · May 12–18</div></div></div>
+          <div class="card"><div class="cap">Tasks done this week</div><div class="big">27 <span style="font-size:18px;color:#2f8f64;font-weight:700">▲ 18%</span></div>
+          <div class="bars">${[[55, 'M'], [70, 'T'], [95, 'W'], [60, 'T'], [80, 'F'], [35, 'S'], [25, 'S']].map(([v, l], i) => `<div class="${i === 2 ? 'hot' : ''}" style="height:${v}%"><span>${l}</span></div>`).join('')}</div><div style="height:24px"></div></div>
+          <div class="grid2"><div class="card"><div class="cap">Focus time</div><div class="big" style="font-size:34px">6 h 40</div></div><div class="card"><div class="cap">Streak</div><div class="big" style="font-size:34px">12 days</div></div></div>
+          <div class="card"><div class="cap">This month</div><div class="streak">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 8 ? 'on' : ''}"></i>`).join('')}</div><div class="streak">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 4 || i === 6 ? 'on' : ''}"></i>`).join('')}</div></div>
+          <div class="sec"><span>By list</span></div>
+          ${[['Work', 11, '#2f6fe0'], ['Home', 7, '#d94a2b'], ['Health', 5, '#2f8f64'], ['Life', 4, '#7a4fe0']].map(([n, v, c]) => `<div class="card" style="display:flex;align-items:center;gap:14px"><span class="lbl" style="background:${c}22;color:${c}">${n}</span><div style="flex:1;height:10px;border-radius:5px;background:#efe9e1"><div style="width:${v * 8}%;height:100%;border-radius:5px;background:${c}"></div></div><b>${v}</b></div>`).join('')}
+          <div class="sec"><span>Recently done</span></div>
+          ${['Send invoice #214', 'Book flights to Lisbon', 'Renew passport', 'Fix the bike light', 'Call grandma', 'Submit tax form'].map((t) => `<div class="task done"><div class="chk">✓</div><div><div class="t">${t}</div><div class="m">Done · Tue</div></div></div>`).join('')}
+          <div class="card" style="text-align:center;padding:26px"><div style="font-size:30px">🎉</div><div class="t" style="margin-top:6px">Best week this month</div><div class="m">Keep the streak going</div></div>
+          <div class="tabs" style="position:static;margin:20px -20px -34px"><div><i></i>Week</div><div><i></i>Focus</div><div class="on"><i></i>Stats</div><div><i></i>Settings</div></div></div>`,
+        icon: () => `<div class="icon"><div class="sq"><div class="tick"></div></div></div>`,
+        wire: () => `<div class="screen wire">${status}<div class="blk" style="height:44px;width:60%;margin:14px 0 22px"></div>${[120, 70, 70, 70, 180, 70].map((h) => `<div class="blk" style="height:${h}px"></div>`).join('')}<div class="name">${new URLSearchParams(location.search).get('label') || 'Your screenshot'}</div></div>`,
+      }
+      const q = new URLSearchParams(location.search)
+      const s = q.get('s') || 'week'
+      if (s === 'icon') document.body.style.width = '1024px'
+      document.getElementById('root').innerHTML = screens[s] ? screens[s]() : ''
+      // recording: week list where tasks get ticked off one by one (t = seconds)
+      window.render = (t) => {
+        const done = t < 0.8 ? -1 : Math.min(2, Math.floor((t - 0.8) / 1.1))
+        document.getElementById('root').innerHTML = week(done, true)
+        const rows = document.querySelectorAll('.task')
+        const k = Math.floor((t - 0.8) / 1.1)
+        const local = (t - 0.8) - k * 1.1
+        if (k >= 0 && k <= 2 && rows[k]) rows[k].style.transform = `scale(${1 - 0.03 * Math.max(0, 1 - local / 0.25)})`
+      }
+    </script>
+  </body>
+</html>
