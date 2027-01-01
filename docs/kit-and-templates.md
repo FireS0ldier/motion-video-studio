@@ -58,6 +58,28 @@ kit.glass(g, { x, y, w: 600, h: 300, radius: 28, tint: 'rgba(255,255,255,0.06)' 
 
 The callback receives the screen rect; draw the content in it (it is clipped to the screen). Put devices in a `g.layer()` to tilt them in 3D.
 
+`kit.phone` draws a fake status bar and a fixed screen shape (good for UI you draw yourself). For **real iPhone screenshots and recordings** use `kit.iphone`: the screen takes the media's exact aspect, so nothing is cropped, and it draws no status bar (screenshots have their own), only the hardware Dynamic Island exactly where iOS leaves room for it.
+
+```ts
+const aspect = 1206 / 2622                                  // or from g.assets.size('screens/home.png')
+kit.iphone(g, { x, y, h: 900, aspect, finish: 'black' /* natural | white | desert | a brand token | any color */, island: true, statusBar: false, glare: 0.5, glareShift: rotateY / 45, screenOff: 0 },
+  (sc) => g.image('screens/home.png', { x: sc.x + sc.w / 2, y: sc.y + sc.h / 2, w: sc.w, h: sc.h, fit: 'cover', focus: [0.5, 0] }))
+kit.iphoneGeometry(x, y, h, aspect)                          // pure: body, screen, radii, island rects
+```
+
+### Phone app helpers
+
+```ts
+kit.touch(g, { x, y, t: f.t - tapTime, size: screen.w * 0.12 })              // finger dot + ripple around a tap
+kit.spotlight(g, { screen, region: { x: 0.5, y: 0.3, w: 0.8, h: 0.2 }, p })  // dim all but a region (0..1 on the screen)
+kit.appIcon(g, { x, y, size: 200, src: 'brand/icon.png', name: 'Tidy' })     // continuous-corner icon (letter tile without src)
+kit.storeBadge(g, { x, y, h: 64, store: 'app-store' | 'google-play', language: 'de', src? })  // neutral text button, or your official badge file
+kit.changeFrame('push' | 'pop' | 'sheet' | 'dismiss' | 'fade', t)              // pure: where both screens are t s into an iOS-style change
+kit.momentum(u)                                                               // pure: flick-scroll curve 0..1
+```
+
+Store badges: without `src` a neutral button with text is drawn, no store logos are imitated. For a published video download the official badge artwork from Apple and Google and pass it as `src`.
+
 ### UI
 
 ```ts
@@ -159,6 +181,7 @@ Each template returns a scene definition. Use it directly in the timeline or exp
 | `T.montage` | Fast word-per-beat montage with icons |
 | `T.showcase` / `T.screenshot` / `T.recording` | Product UI in a 3D browser card with callouts and zoom |
 | `T.phoneShowcase` | Mobile app screens in a phone with bullets |
+| `T.appPromo` | Whole phone app promo from screenshots: intro, iPhone tour, gallery, store CTA (and its scenes `T.appIntro`, `T.appTour`, `T.appGallery`, `T.appCta`) |
 | `T.features` | 3–6 feature cards with icons |
 | `T.stats` | Animated numbers (+ optional chart) |
 | `T.code` | Code editor typing + terminal (developer products) |
@@ -222,7 +245,46 @@ T.phoneShowcase({ name: 'ask', screens: [{ image: 'screens/a.png' }, { image: 's
   bullets: [{ text: 'Ask in plain English', at: 'plain English' }, { text: 'Share it', at: 'share' }], side: 'right', tilt: 12 })
 ```
 
-Screens advance with the bullets.
+Screens advance with the bullets. For real screenshots pass `statusBar: false` (they have their own), or use `T.appTour`, which frames them in `kit.iphone`.
+
+### App promos: `appPromo`, `appIntro`, `appTour`, `appGallery`, `appCta`
+
+A complete phone app video from one config; `mvs new <id> --template app` (German: `--language de`) scaffolds a project around it.
+
+```ts
+export const promo = T.appPromo({
+  name: 'Tidy', icon: 'brand/icon.png', tagline: 'Your week, **sorted.**',
+  features: [
+    { screen: 'screens/01-week.png', eyebrow: 'Plan', title: 'Your week **at a glance**', tap: [0.86, 0.855] },
+    { screen: 'screens/02-add.png', title: 'Add a task in **seconds**', change: 'sheet', tap: [0.5, 0.92] },
+    { screen: 'recordings/03-done.mp4', title: 'Tick it off', change: 'dismiss', hold: 4 },
+    { screen: 'screens/04-focus.png', title: 'Stay in the **zone**', highlight: { x: 0.5, y: 0.35, w: 0.8, h: 0.38, label: '25-minute focus', zoom: 1.45 } },
+    { screen: 'screens/05-stats.png', title: 'See how far **you came**', scroll: true },
+  ],
+  gallery: { title: 'Everything in **one calm place**' },    // default: on with ≥ 3 image screens; true or an object: always; false: skip
+  cta: { title: 'Get Tidy', subtitle: 'Free on iPhone and Android', badges: ['app-store', 'google-play'], url: 'tidy.app' },
+  // language: 'de', side: 'left', finish: 'natural', tilt: 14, durations: { intro: 2.6, gallery: 3, cta: 3.6 }
+})
+export const { intro, tour, gallery, cta } = promo       // scenes/index.ts (replace any of them with your own scene)
+export default promo.timelineWith(scenes)                 // timeline.ts, with import * as scenes from './scenes/index.ts'
+```
+
+Per feature (`AppStep`):
+
+| Option | Effect |
+| --- | --- |
+| `screen` | Screenshot or recording path (`.mp4/.mov/.webm` are recordings), or `{ image }` / `{ video, rate, from, loop }` |
+| `eyebrow`, `title`, `subtitle` | Headline beside the phone (above it in 9:16); enters with the step, exits before the next |
+| `change` | How the screen arrives: `push` (default), `pop`, `sheet`, `dismiss`, `fade`, `none` |
+| `tap: [x, y]` | Finger tap (0..1 on the screen) just before the next step, with a `tap` sound |
+| `scroll` | Scroll a tall screenshot (`true` = to the end, or 0..1); the top 6.5 % (status bar) stays pinned |
+| `highlight` | Dim everything but a region `{ x, y, w, h }` (centre and size, 0..1), optional `label` and `zoom` (≤ 2.2) |
+| `hold` | Seconds on this step without a voiceover (default 3.2; give recordings their length) |
+| `id`, `at` | Script section id with a voiceover (default `feature-1`, `feature-2`, …) or an explicit start |
+
+Timing: without a `script.md` everything is timed in seconds (`promo.plan`: intro 2.6 s, tour 0.6 s + holds, gallery 3 s, CTA 3.6 s; 4 features ≈ 23 s). With a `script.md` the intro starts at 0 and the other scenes at the sections with the first feature's id, `gallery` and `cta`; each step starts at its own section. The phone keeps one screen aspect for the whole tour (from the first phone-shaped screen; tall scrolling screenshots are skipped); screens of another aspect are cropped to it. `promo.timeline` uses the promo's own scenes; `promo.timelineWith({ ...promo, intro: myIntro })` swaps some for scenes of your own (the templates wire `scenes/index.ts` in this way). Sound: whoosh on the entrance, taps, swipes on push/pop, a whoosh on sheets, pops on highlights (`sfx: false` in `T.appTour` turns them off).
+
+The four scenes are normal templates too: `T.appIntro({ app, icon, tagline })`, `T.appTour({ steps, side, finish, island, statusBar, tilt, entrance, pin })`, `T.appGallery({ screens, title })` (fan of up to 5 phones, 3 in portrait), `T.appCta({ app, icon, title, subtitle, badges, url, language })`. The demo project `projects/tidy-app` uses all of them; its `assets-src/make-assets.ts` shows how to generate iPhone screenshots from an HTML mock.
 
 ### `features`
 

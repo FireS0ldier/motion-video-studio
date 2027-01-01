@@ -18,7 +18,7 @@ Read this file fully once. Then use the docs in `docs/` as reference when you ne
 | Path | Change it? |
 | --- | --- |
 | `projects/<id>/**` | **Yes** — this is the content you author |
-| `templates/starter/**` | Only when improving the default template for everyone |
+| `templates/**` (`starter`, `starter-de`, `app`, `app-de`) | Only when improving a project template for everyone |
 | `engine/kit/**`, `engine/templates/**` | Only to add a *reusable* component/template (keep the API backwards compatible, add docs) |
 | `engine/core/**`, `engine/gl/**`, `engine/gfx/**`, `engine/player/**`, `engine/assets/**`, `engine/motion/**` | **No** for normal video work. Engine changes need a reason that applies to all videos, plus tests |
 | `cli/**`, `tools/**`, `vite.config.ts`, `tsconfig.json`, `package.json` | **No** unless fixing a bug in the tooling |
@@ -33,14 +33,14 @@ Never commit secrets. Settings go in `.env` (git-ignored; see `.env.example`).
 Follow these steps in order. Commands are run from the repo root.
 
 1. **Check the machine:** `npx mvs doctor` (first time: `npm install && npm run setup`).
-2. **Scaffold:** `npx mvs new <id> --title "Product Launch" [--format landscape|vertical|square] [--language de]` (German: starter with German script, texts and voice).
+2. **Scaffold:** `npx mvs new <id> --title "Product Launch" [--format landscape|vertical|square] [--language de]` (German: starter with German script, texts and voice). Phone app promo from screenshots: add `--template app` (music-only by default, timed in seconds; edit `app.ts`, see `docs/kit-and-templates.md#app-promos-apppromo-appintro-apptour-appgallery-appcta`).
 3. **Collect inputs** from the user (ask if missing): product name + one-line pitch, target audience, key features (3–5), proof points/numbers, call to action + URL, brand colors/fonts/logo, screenshots/recordings, voiceover file (or permission to generate one), desired length (30–90 s is typical) and format.
 4. **Write `script.md`.** Sections (`## Hook {#hook}`) become scene boundaries. ~150 words per minute. One idea per sentence. Use `{display|spoken}` for numbers/URLs/acronyms (`{40%|forty percent}`, `{orbit.dev|orbit dot dev}`). See `docs/script-format.md`.
 5. **Brand:** edit `brand.ts` (colors, `logo: { mark: 'assets/brand/logo.svg' }`, motion preset `smooth|snappy|bouncy|cinematic`). Fonts: bundled Inter/JetBrains Mono/Instrument Serif, or add woff2 files (see `docs/scene-api.md#fonts`).
 6. **Assets:** put files into `projects/<id>/assets/`: `screens/` (PNG, 2× resolution ideal), `recordings/` (MP4/MOV), `brand/` (SVG logo), `audio/voiceover.wav` (auto-detected), `images/`. No real screenshots? Build an HTML mock and capture it (pattern: `projects/orbit-launch/assets-src/make-assets.ts`) or draw UI with the kit.
 7. **Voiceover:** user file → `assets/audio/voiceover.wav`. Or `npx mvs voice <id>` (local TTS: Kokoro for English and 7 more languages; Piper for German (`language: de`), which also writes `data/timing.json` so step 8's `align` is not needed). If none yet: skip; timing is estimated from the script.
 8. **Timing:** `npx mvs align <id>` (auto: TTS timing after a Piper voice, CTC for English; `--engine whisperx --language de` for recorded non-English voices; `--estimate` without audio). Then `npx mvs analyze <id>`.
-9. **Scenes + timeline:** start from the template's `scenes/index.ts`. Use templates (`templates.showcase`, `kinetic`, `features`, `stats`, `code`, `phoneShowcase`, `cta`, …) and write custom scenes for the special moments. Anchor scene starts with `section('id')` / `cut('phrase')`. Choose transitions with intent (see §7).
+9. **Scenes + timeline:** start from the template's `scenes/index.ts`. Use templates (`templates.showcase`, `kinetic`, `features`, `stats`, `code`, `phoneShowcase`, `appPromo`, `cta`, …) and write custom scenes for the special moments. Anchor scene starts with `section('id')` / `cut('phrase')`. Choose transitions with intent (see §7).
 10. **Preview:** `npx mvs dev <id>` (if you cannot see a browser, use stills and the review pack instead).
 11. **Validate:** `npx mvs check <id>` → fix **every** error and warning you can.
 12. **Look at it:** `npx mvs review <id>` → open `out/<id>/review/contact.png` and the per-scene/per-transition PNGs. Judge them against the quality bar (§7). Iterate on scenes. Use `npx mvs still <id> --t 12.5` for single moments.
@@ -51,7 +51,7 @@ Follow these steps in order. Commands are run from the repo root.
 
 ```
 npx mvs doctor                         environment check
-npx mvs new <id> [--format vertical]   new project
+npx mvs new <id> [--format vertical]   new project (--template app: phone app promo)
 npx mvs dev <id>                       preview (http://localhost:5173/?project=<id>&t=12)
 npx mvs voice <id> [--voice af_heart]  TTS voiceover → assets/audio/voiceover.wav (German: Piper + timing)
 npx mvs align <id> [--engine ...]      word timing → data/timing.json
@@ -92,7 +92,7 @@ export default defineScene({
 })
 ```
 
-### Rules (non-negotiable)
+### Rules
 
 1. **Pure function of `f`.** No `Math.random()` (use `f.rand()`), no `Date.now()`, no timers, no module-level mutable state, no async work in `render`.
 2. **No magic numbers for layout.** Use `f.stage` (`w, h, cx, cy, safe, title, portrait`) and `kit.responsive(f.stage).s` so the scene works in 16:9, 9:16 and 1:1.

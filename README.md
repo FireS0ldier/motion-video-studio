@@ -34,7 +34,7 @@ script.md ──► voiceover ──► word timing ──► scenes (TS) ──
 - **Word-level timing on a CPU.** wav2vec2 CTC forced alignment of the known script (~15 ms accuracy on the demo), WhisperX for other languages, a no-ML heuristic fallback, and a text-based estimate so you can build the video *before* a voiceover exists.
 - **Professional look out of the box.** WebGL2 compositor with true 3D layers (perspective, rotation, depth, lighting), Gaussian blur and depth of field, adaptive **motion blur**, bloom, chromatic aberration, grading, vignette, film grain and dithering. 11 scene transitions (zoom-through, whip pan, glitch, iris, …).
 - **Typography engine.** Brand type scale, balanced line wrapping, optical centering, kinetic presets (rise, mask, blur, pop, slam, type, scramble, karaoke) by line / word / character, voice-synced reveals, animated highlights (marker, underline, pill).
-- **Component kit + templates.** Device frames (browser, phone), UI (cards, buttons with press states, toggles, toasts, cursor paths with click ripples), charts, counters, code editor with syntax highlighting and typing, terminal, captions, logo reveals, backgrounds, camera moves — and 13 ready-made, parameterized scene templates.
+- **Component kit + templates.** Device frames (browser, phone, an iPhone that fits real screenshots exactly), UI (cards, buttons with press states, toggles, toasts, cursor paths with click ripples), charts, counters, code editor with syntax highlighting and typing, terminal, captions, logo reveals, backgrounds, camera moves — and 18 ready-made, parameterized scene templates, including a complete **phone app promo** from screenshots (`mvs new <id> --template app`: icon intro, iPhone tour with taps, sheets, scrolling and zoomed highlights, gallery, store buttons; music-only or with voiceover).
 - **Assets.** Screenshots, SVG logos, icons (1,500+ Lucide icons by name), and **screen recordings** (converted to frame sequences for frame-exact playback).
 - **Audio pipeline.** Voiceover + music + SFX cues → sidechain ducking → EBU R128 loudness normalization (−14 LUFS) → true-peak-safe limiter. A procedural, license-free SFX library (whooshes, impacts, UI clicks, risers, chimes, typing, glitch) and a generated music bed. Optional local TTS for placeholder or demo voiceovers: Kokoro (English and 7 more languages) and Piper for **German**, which also delivers exact word timing.
 - **Preview / still / draft / final / 4K.** Live preview with hot reload and keyboard transport; PNG stills; fast drafts (½ resolution, 30 fps); final renders with motion blur; 4K via `--uhd`. **Deterministic**: identical inputs produce bit-identical MP4s (verified in CI).
@@ -61,6 +61,7 @@ Preview keys: `space` play/pause (with audio) · `←/→` ±1 s (`shift` ±5 s)
 
 ```bash
 npx mvs new my-launch --title "Acme Launch"        # from templates/starter (add --format vertical for 9:16)
+                                                   # phone app promo from screenshots: --template app
 # 1. write projects/my-launch/script.md            the voiceover text, ## headings = sections
 # 2. edit   projects/my-launch/brand.ts            colors, fonts, logo, motion style
 # 3. add    projects/my-launch/assets/             screens/, recordings/, brand/, audio/voiceover.wav
@@ -102,7 +103,7 @@ export default defineScene({
 | --- | --- |
 | `mvs setup` | One-time: install Chromium if needed, check ffmpeg, run doctor |
 | `mvs doctor [--render]` | Check Node, ffmpeg/libx264, browser + WebGL2, uv/Python, disk |
-| `mvs new <name> [--format vertical] [--language de]` | Scaffold a project from `templates/starter` (German: `starter-de`) |
+| `mvs new <name> [--template app] [--format vertical] [--language de]` | Scaffold a project from `templates/starter` or `templates/app` (German: `starter-de`, `app-de`) |
 | `mvs dev [project]` | Live preview with hot reload (prepares assets and audio first) |
 | `mvs voice <project>` | Local TTS voiceover from `script.md` (Kokoro; Piper for German, incl. word timing) |
 | `mvs align <project> [--engine ctc\|whisperx\|heuristic\|estimate]` | Word-level timing → `data/timing.json` |
@@ -176,7 +177,7 @@ engine/                 CORE — stable, do not edit for a single video
 cli/                    the `mvs` command line (commands/ + lib/)
 tools/python/           optional ML tools run through uv (CTC alignment, WhisperX, Kokoro + Piper TTS)
 assets/sfx, music       shared, generated sound library + music bed
-templates/starter/      project template used by `mvs new` (starter-de: German)
+templates/starter/      project template used by `mvs new` (starter-de: German; app, app-de: phone app promo)
 projects/<id>/          CONTENT — one folder per video
   project.ts            format, brand, timeline, audio, cue sheet
   brand.ts              colors, fonts, type, radii, shadows, motion style, look, logo
