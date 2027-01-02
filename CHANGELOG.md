@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Reproducible Piper reads:** the model's sampling noise is seeded, so the same script and `--seed` give a bit-identical WAV.
 - **German script handling:** numbers (einundzwanzig, tausendzweihundertfünfzig, 3,5 → drei Komma fünf), signs, percent, currency, `3x` → dreimal, `30-tägige`, `80er`, dates (`1. Oktober` → ersten Oktober), times, `Mio.`/`Mrd.`, common abbreviations (z.B., d.h., bzw., ca., Dr., …) are spoken in full; WhisperX output in German is mapped with German number rules.
 - **German starter template:** `mvs new <name> --language de` (template `starter-de`).
+- **Phone app promos:** `mvs new <name> --template app` (German: `--language de`) scaffolds a complete app video from iPhone screenshots and recordings, configured in one `app.ts`: app icon intro, a tour on one iPhone with iOS-style screen changes (`push`, `pop`, `sheet`, `dismiss`, `fade`), finger taps with ripples, momentum scrolling of tall screenshots with a pinned status bar, dimmed highlights with labels and zoom, a fan gallery and a closing card with store buttons. Music-only (timed in seconds) by default; with a `script.md` every scene and step starts at its section. Templates `T.appPromo`, `T.appIntro`, `T.appTour`, `T.appGallery`, `T.appCta`; demo project `projects/tidy-app`.
+- **Spacing scale:** `brand.space` is a doubling scale by default (`xxs` 2, `xs` 4, `sm` 8, `md` 16, `lg` 32, `xl` 64, `xxl` 128, `xxxl` 256 px at 1080p), and `kit.space(f, 'md')` returns a step scaled for the format. CLAUDE.md, the motion guide and its checklist make it the rule for gaps; the app promo templates use it throughout.
+- **`kit.iphone`:** an iPhone frame built around the screenshot's exact aspect (no cropping), without a fake status bar, with the Dynamic Island where iOS leaves room for it, finishes (`black`, `natural`, `white`, `desert`, any color), tilt-following glass reflection and a screen-off overlay for wake-ups. Plus `kit.touch`, `kit.spotlight`, `kit.appIcon`, `kit.storeBadge` (neutral text buttons, or the official badge files you supply), `kit.changeFrame`, `kit.momentum`.
 
 ### Changed
 
@@ -18,6 +21,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - Symbols (`&`, `+`, `@`, `%`) are passed to the TTS as words and no longer break phrase lookups across them (`f.in('40 % weniger')`).
 - Signed numbers keep their sign in English too (`+40%` → plus forty percent); the letters/digits fallback keeps non-ASCII letters.
 - The no-uv Python fallback maps package names with extras to their modules (e.g. `piper-tts[alignment]` → `piper`, `onnx`).
+- `kit.phone` and `T.phoneShowcase` accept `island: false`; `T.phoneShowcase` passes `statusBar` through, so real screenshots no longer get a second status bar (defaults unchanged).
+- `mvs new`: `--language de` picks the German variant of any template (`--template app --language de` → `app-de`; before, an explicit `--template` ignored the language); `--format` is only written into `project.ts` when given; titles with quotes, backslashes, line breaks or `*/` no longer break the generated TypeScript; unknown template names are refused before anything is copied; `--force` replaces the old project (keeping its `assets/`) instead of mixing two templates.
+- `mvs check` reports a missing `script.md` as info (music-only video) instead of a warning when there is no voiceover.
+- **Flicker fix:** motion-blurred frames bloomed weaker than single-sample frames (their accumulated values clipped in the 8-bit bloom chain), so bright areas flickered wherever the adaptive sample count changed. The bloom input is now normalized first; every frame blooms like a single sample. App projects use a gentler bloom (strength 0.2, threshold 0.9) so light screenshots keep their contrast.
+- `mvs assets` no longer warns about tall screenshots (scrolling pages); it warns about images wider than 5000 px or longer than 8192 px.
 
 ## [0.1.0] — 2026-10-06
 

@@ -87,7 +87,9 @@ export async function prepareAssets(p: ProjectPaths, o: { force?: boolean; quiet
       if (size > 15 * 1024 * 1024) log.warn(`${rel(f)} is ${(size / 1048576).toFixed(1)} MB — consider downscaling/compressing it`)
       if (!f.endsWith('.svg')) {
         const info = await probe(f).catch(() => null)
-        if (info?.video && Math.max(info.video.width, info.video.height) > 5000) log.warn(`${rel(f)} is ${info.video.width}x${info.video.height} — larger than useful, it slows loading`)
+        // tall screenshots (scrolling phone pages) are fine; very wide or huge images only cost memory
+        if (info?.video && Math.max(info.video.width, info.video.height) > 8192) log.warn(`${rel(f)} is ${info.video.width}x${info.video.height} — very large images take a lot of memory and slow loading; downscale it (a scrolling screenshot rarely needs more than 6000 px)`)
+        else if (info?.video && info.video.width > 5000) log.warn(`${rel(f)} is ${info.video.width}x${info.video.height} — larger than useful, it slows loading`)
       }
     }
     log.ok(`${images.length} image(s), ${videos.length} recording(s) ready in ${rel(p.assets)}`)

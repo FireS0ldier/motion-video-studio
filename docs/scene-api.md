@@ -289,7 +289,7 @@ cues: (c) => [
 | `type.*` | `style: 'h2'` (font role, size, weight, tracking, leading, case) |
 | `fonts.*` | `font: 'display' \| 'body' \| 'mono' \| 'serif' \| 'numeric'` |
 | `radius.*` | `radius: 'lg'` |
-| `space.*` | `f.brand.space.lg` |
+| `space.*` | Gaps: `kit.space(f, 'lg')` (scaled for the format); `f.brand.space.lg` is the 1080p value. Default: a doubling scale 2, 4, 8, 16, 32, 64, 128, 256 (`xxs` … `xxxl`) |
 | `shadows.*` | `shadow: 'md'` |
 | `motion` | default eases, durations, stagger, spring, text preset (`motionPresets.smooth \| snappy \| bouncy \| cinematic`) |
 | `look` | bloom, vignette, grain, aberration, grade, motion blur |

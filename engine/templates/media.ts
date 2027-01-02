@@ -177,6 +177,10 @@ export interface PhoneShowcaseOptions {
   bullets?: Array<{ text: string; at?: Anchor }>
   side?: 'left' | 'right'
   tilt?: number
+  /** Fake status bar over the screens (default true; turn off for real screenshots, or use T.appTour). */
+  statusBar?: boolean
+  /** Dynamic Island (default true). */
+  island?: boolean
   at?: Anchor
   background?: BackgroundOptions
 }
@@ -204,7 +208,7 @@ export function phoneShowcase(o: PhoneShowcaseOptions): SceneDefinition {
       const enter = spring(f.t - t0, { stiffness: 120, damping: 17 })
       const pw = ph * 0.4615
       g.layer({ w: pw, h: ph, x: px, y: py + (1 - Math.min(1, enter)) * 200, rotateY: (o.tilt ?? -14) * (side === 'right' ? 1 : -1) * (1 - 0.4 * f.p) + (1 - enter) * 30, rotateX: 4, z: (1 - enter) * 500, opacity: clamp01(enter * 1.5), pad: 100, light: 0.6 }, (lg) => {
-        phone(lg, { x: pw / 2, y: ph / 2, h: ph }, (screen) => {
+        phone(lg, { x: pw / 2, y: ph / 2, h: ph, statusBar: o.statusBar, island: o.island }, (screen) => {
           const showScreen = (m: Media, dx: number) => lg.group({ x: dx }, () => drawMedia(lg, m, screen, t0))
           if (cur > 0 && swP < 1) {
             showScreen(o.screens[cur - 1]!, -screen.w * swP * 0.35)

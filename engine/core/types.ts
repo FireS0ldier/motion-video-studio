@@ -230,7 +230,8 @@ export interface Brand {
   type: Record<'hero' | 'h1' | 'h2' | 'h3' | 'body' | 'label' | 'caption' | 'eyebrow' | 'code', TypeStyle> &
     Record<string, TypeStyle>
   radius: { sm: number; md: number; lg: number; xl: number; pill: number }
-  space: { xs: number; sm: number; md: number; lg: number; xl: number; xxl: number }
+  /** Spacing scale at 1080p; each step doubles (default 2, 4, 8, 16, 32, 64, 128, 256). Use via `kit.space(f, 'md')`. */
+  space: { xxs: number; xs: number; sm: number; md: number; lg: number; xl: number; xxl: number; xxxl: number }
   shadows: Record<'sm' | 'md' | 'lg' | 'glow', ShadowSpec[]> & Record<string, ShadowSpec[]>
   motion: MotionStyle
   look: Look

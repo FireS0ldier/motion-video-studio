@@ -74,6 +74,7 @@ precision highp float;
 in vec2 vUV;
 uniform sampler2D uTex;
 uniform vec2 uTexel;
+uniform float uScale;        // 1 / accumulated samples on the first pass, else 1
 uniform float uThreshold;
 uniform float uKnee;
 out vec4 o;
@@ -100,7 +101,7 @@ void main() {
   vec3 k = texture(uTex, vUV + t * vec2( 1.0, -1.0)).rgb;
   vec3 l = texture(uTex, vUV + t * vec2(-1.0,  1.0)).rgb;
   vec3 m = texture(uTex, vUV + t * vec2( 1.0,  1.0)).rgb;
-  vec3 res = e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125;
+  vec3 res = (e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125) * uScale;
   o = vec4(prefilter(res), 1.0);
 }`
 

@@ -18,7 +18,7 @@ Read this file fully once. Then use the docs in `docs/` as reference when you ne
 | Path | Change it? |
 | --- | --- |
 | `projects/<id>/**` | **Yes** — this is the content you author |
-| `templates/starter/**` | Only when improving the default template for everyone |
+| `templates/**` (`starter`, `starter-de`, `app`, `app-de`) | Only when improving a project template for everyone |
 | `engine/kit/**`, `engine/templates/**` | Only to add a *reusable* component/template (keep the API backwards compatible, add docs) |
 | `engine/core/**`, `engine/gl/**`, `engine/gfx/**`, `engine/player/**`, `engine/assets/**`, `engine/motion/**` | **No** for normal video work. Engine changes need a reason that applies to all videos, plus tests |
 | `cli/**`, `tools/**`, `vite.config.ts`, `tsconfig.json`, `package.json` | **No** unless fixing a bug in the tooling |
@@ -33,14 +33,14 @@ Never commit secrets. Settings go in `.env` (git-ignored; see `.env.example`).
 Follow these steps in order. Commands are run from the repo root.
 
 1. **Check the machine:** `npx mvs doctor` (first time: `npm install && npm run setup`).
-2. **Scaffold:** `npx mvs new <id> --title "Product Launch" [--format landscape|vertical|square] [--language de]` (German: starter with German script, texts and voice).
+2. **Scaffold:** `npx mvs new <id> --title "Product Launch" [--format landscape|vertical|square] [--language de]` (German: starter with German script, texts and voice). Phone app promo from screenshots: add `--template app` (music-only by default, timed in seconds; edit `app.ts`, see `docs/kit-and-templates.md#app-promos-apppromo-appintro-apptour-appgallery-appcta`).
 3. **Collect inputs** from the user (ask if missing): product name + one-line pitch, target audience, key features (3–5), proof points/numbers, call to action + URL, brand colors/fonts/logo, screenshots/recordings, voiceover file (or permission to generate one), desired length (30–90 s is typical) and format.
 4. **Write `script.md`.** Sections (`## Hook {#hook}`) become scene boundaries. ~150 words per minute. One idea per sentence. Use `{display|spoken}` for numbers/URLs/acronyms (`{40%|forty percent}`, `{orbit.dev|orbit dot dev}`). See `docs/script-format.md`.
 5. **Brand:** edit `brand.ts` (colors, `logo: { mark: 'assets/brand/logo.svg' }`, motion preset `smooth|snappy|bouncy|cinematic`). Fonts: bundled Inter/JetBrains Mono/Instrument Serif, or add woff2 files (see `docs/scene-api.md#fonts`).
 6. **Assets:** put files into `projects/<id>/assets/`: `screens/` (PNG, 2× resolution ideal), `recordings/` (MP4/MOV), `brand/` (SVG logo), `audio/voiceover.wav` (auto-detected), `images/`. No real screenshots? Build an HTML mock and capture it (pattern: `projects/orbit-launch/assets-src/make-assets.ts`) or draw UI with the kit.
 7. **Voiceover:** user file → `assets/audio/voiceover.wav`. Or `npx mvs voice <id>` (local TTS: Kokoro for English and 7 more languages; Piper for German (`language: de`), which also writes `data/timing.json` so step 8's `align` is not needed). If none yet: skip; timing is estimated from the script.
 8. **Timing:** `npx mvs align <id>` (auto: TTS timing after a Piper voice, CTC for English; `--engine whisperx --language de` for recorded non-English voices; `--estimate` without audio). Then `npx mvs analyze <id>`.
-9. **Scenes + timeline:** start from the template's `scenes/index.ts`. Use templates (`templates.showcase`, `kinetic`, `features`, `stats`, `code`, `phoneShowcase`, `cta`, …) and write custom scenes for the special moments. Anchor scene starts with `section('id')` / `cut('phrase')`. Choose transitions with intent (see §7).
+9. **Scenes + timeline:** start from the template's `scenes/index.ts`. Use templates (`templates.showcase`, `kinetic`, `features`, `stats`, `code`, `phoneShowcase`, `appPromo`, `cta`, …) and write custom scenes for the special moments. Anchor scene starts with `section('id')` / `cut('phrase')`. Choose transitions with intent (see §7).
 10. **Preview:** `npx mvs dev <id>` (if you cannot see a browser, use stills and the review pack instead).
 11. **Validate:** `npx mvs check <id>` → fix **every** error and warning you can.
 12. **Look at it:** `npx mvs review <id>` → open `out/<id>/review/contact.png` and the per-scene/per-transition PNGs. Judge them against the quality bar (§7). Iterate on scenes. Use `npx mvs still <id> --t 12.5` for single moments.
@@ -51,7 +51,7 @@ Follow these steps in order. Commands are run from the repo root.
 
 ```
 npx mvs doctor                         environment check
-npx mvs new <id> [--format vertical]   new project
+npx mvs new <id> [--format vertical]   new project (--template app: phone app promo)
 npx mvs dev <id>                       preview (http://localhost:5173/?project=<id>&t=12)
 npx mvs voice <id> [--voice af_heart]  TTS voiceover → assets/audio/voiceover.wav (German: Piper + timing)
 npx mvs align <id> [--engine ...]      word timing → data/timing.json
@@ -78,13 +78,15 @@ export default defineScene({
     kit.background(g, { kind: 'mesh' })          // always paint a background first
     g.camera(kit.drift(f))                        // keep shots alive: slow push + float
     const { s } = kit.responsive(f.stage)         // size multiplier for any format
-    g.text('Every metric. **Live.**', {
-      x: f.stage.cx, y: f.stage.cy - 200 * s, style: 'h1', size: 96 * s,
+    const w = Math.min(1200 * s, f.stage.title.w), h = w * 0.62   // scales with the format, stays in the frame
+    const y = f.stage.cy + kit.space(f, 'xl')     // browser centre; the headline sits above it
+    g.text('Every metric. **Live.**', {            // gaps come from the spacing scale (2, 4, 8, 16, 32, 64 …)
+      x: f.stage.cx, y: y - h / 2 - kit.space(f, 'lg'), valign: 'bottom', style: 'h1', size: 96 * s,
       anim: { preset: 'mask', sync: 'voice' },     // each word appears when spoken
     })
     const p = f.in('dashboard', 0.7)              // 0..1 when "dashboard" is spoken
-    g.layer({ w: 1200, h: 740, y: f.stage.cy + 120 * s, rotateY: -16 * (1 - p), opacity: p, pad: 80, light: 0.5 }, (lg) => {
-      kit.browser(lg, { x: 600, y: 370, w: 1200, h: 740, url: 'app.acme.com' }, (sc) =>
+    g.layer({ w, h, y, rotateY: -16 * (1 - p), opacity: p, pad: 80, light: 0.5 }, (lg) => {
+      kit.browser(lg, { x: w / 2, y: h / 2, w, h, url: 'app.acme.com' }, (sc) =>
         lg.image('screens/dashboard.png', { x: sc.x + sc.w / 2, y: sc.y + sc.h / 2, w: sc.w, h: sc.h }))
     })
   },
@@ -92,10 +94,10 @@ export default defineScene({
 })
 ```
 
-### Rules (non-negotiable)
+### Rules
 
 1. **Pure function of `f`.** No `Math.random()` (use `f.rand()`), no `Date.now()`, no timers, no module-level mutable state, no async work in `render`.
-2. **No magic numbers for layout.** Use `f.stage` (`w, h, cx, cy, safe, title, portrait`) and `kit.responsive(f.stage).s` so the scene works in 16:9, 9:16 and 1:1.
+2. **No magic numbers for layout.** Use `f.stage` (`w, h, cx, cy, safe, title, portrait`) and `kit.responsive(f.stage).s` so the scene works in 16:9, 9:16 and 1:1. Gaps between elements come from the doubling spacing scale: `kit.space(f, 'md')` (`xxs` 2, `xs` 4, `sm` 8, `md` 16, `lg` 32, `xl` 64, `xxl` 128, `xxxl` 256 px at 1080p).
 3. **Positions are centers.** `x, y` of rects, images, layers, text are centers unless `anchor` / `align` say otherwise.
 4. **Anchor to the voice, not to seconds,** whenever something relates to a spoken word: `f.in('phrase')`, `anim: { at: 'phrase' }`, `sync: 'voice'`, `f.word('x').end`. Numbers are local seconds since the scene start.
 5. **Keep text inside `f.stage.title`** (title-safe). `mvs check` reports text leaving the frame.
@@ -125,6 +127,7 @@ Read `docs/motion-guide.md` once. The essentials:
 - **Timing:** visuals lead the voice by ~0.1–0.2 s; hold text long enough to read (≥ 0.3 s per word on screen); cut in pauses (`cut()` does this).
 - **Always alive:** subtle camera drift (`kit.drift`), parallax depth, ambient particles/light — but no constant busy motion.
 - **Depth:** 3D layers with `light`, shadows (`shadow: 'lg'`), DOF/blur for background planes, glows for emphasis.
+- **Spacing:** every gap is a step of the doubling scale (`kit.space`); grouped items sit closer than separate groups, so the layout reads without lines or boxes.
 - **Typography:** use the type scale (`hero/h1/h2/h3/body/label/caption/eyebrow`), ≤ 2 type sizes per scene, ≤ 8 words per headline line, accent (`**word**`) for the key word only.
 - **Transitions with intent:** `zoom` into a reveal, `slide/push` between related steps, `whip` for energy, `glitch` sparingly, `iris/fade` for endings, hard `cut` for punchy beats. Vary them; don't use the same one every time.
 - **Contrast and safe areas:** text on busy backgrounds gets a panel or darker plane; keep text in title-safe.

@@ -41,6 +41,7 @@ The difference between "animated slides" and a video that feels designed is most
 
 ## 5. Space, depth and light
 
+- **Spacing from one doubling scale:** every gap between elements is a step of `brand.space`: 2, 4, 8, 16, 32, 64, 128, 256 px at 1080p (`xxs` … `xxxl`), scaled for the format with `kit.space(f, 'md')`. Each step is twice the last, so two gaps are either equal or clearly different, never almost the same. Related items sit one or two steps closer than separate groups (eyebrow →`md`→ title →`md`→ subtitle →`xl`→ buttons). Sizes (type, icons, devices) come from their own scales; this rule is for distances.
 - **Depth sells quality.** Combine: 3D layers with a small Y rotation (10–18°) and `light`, soft large shadows (`shadow: 'lg'`), parallax planes (`g.plane(z)`), depth of field on background planes (`camera.aperture`).
 - **Keep the frame alive:** a slow camera drift (`kit.drift`), a living background (mesh/aurora at low intensity), ambient particles. Never fully static, never busy.
 - **Light leads the eye:** a glow (`g.glow`) or a sheen sweep (`kit.sheen`) on the hero element, bloom on bright accents (from `brand.look`).
@@ -77,6 +78,7 @@ Vary them, but keep a family (e.g. pushes for steps, one zoom for the reveal, an
 - **Microinteractions sell interactivity:** cursor paths with eased arcs (`kit.cursorPath`), button press states, toggles, toasts, numbers ticking, charts drawing in.
 - Cursor clicks get a sound (`click`) and a visual response within 100 ms.
 - Recordings: trim to the action; speed up boring parts (`rate: 1.5–2`).
+- **Phone app promos** (`T.appPromo`): one phone that stays on screen while its screens change is calmer and clearer than a new phone per scene. Give every screen at least 1.2 s of rest before the next action (2 s when the headline changes too); at most one tap, highlight or scroll per screen; keep the rest tilt ≤ 20° so the screen stays readable; never draw a second status bar or Dynamic Island over real screenshots. Light screenshots need a gentle bloom (the app template uses strength 0.2, threshold 0.9); the default bloom washes white UI out.
 
 ## 9. Sound
 
@@ -98,6 +100,7 @@ Before calling a video done:
 - [ ] `npx mvs check <id>` passes without errors (warnings understood)
 - [ ] Hook lands in the first 3 s; CTA is on screen ≥ 3 s with the URL readable
 - [ ] Every scene has one clear focal point; nothing important outside title-safe
+- [ ] Gaps between elements come from the spacing scale (`kit.space`), grouped items closer than separate groups
 - [ ] Every headline is readable at its hold time; no orphan words; ≤ 2 lines
 - [ ] Animations anchored to the words they illustrate; nothing visibly late
 - [ ] No linear motion (except intentional), exits faster than entrances

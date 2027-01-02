@@ -158,7 +158,8 @@ export const defaultBrand: Brand = {
     number: { font: 'numeric', size: 120, weight: 700, tracking: -0.04, leading: 1.0 },
   },
   radius: { sm: 10, md: 18, lg: 28, xl: 44, pill: 999 },
-  space: { xs: 8, sm: 16, md: 24, lg: 40, xl: 64, xxl: 112 },
+  // spacing doubles from step to step, so gaps are clearly related or clearly separate
+  space: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 32, xl: 64, xxl: 128, xxxl: 256 },
   shadows: {
     sm: [{ x: 0, y: 2, blur: 8, color: 'rgba(0,0,0,0.28)' }],
     md: [

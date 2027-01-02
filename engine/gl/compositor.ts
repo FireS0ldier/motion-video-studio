@@ -675,8 +675,11 @@ export class Compositor {
         .i('uTex', 0)
         // the first pass reads the full-res frame: spread the taps over the 4x4 footprint
         .f('uTexel', (i === 0 ? 2 : 1) / pw, (i === 0 ? 2 : 1) / ph)
-        .f('uThreshold', i === 0 ? look.bloom.threshold / Math.max(1e-3, scale) : -1)
-        .f('uKnee', 0.25 / Math.max(1e-3, scale))
+        // normalize an accumulated (motion-blurred) frame before it enters the 8-bit chain:
+        // scaled afterwards, its larger sums would clip and bloom weaker than a single sample
+        .f('uScale', i === 0 ? scale : 1)
+        .f('uThreshold', i === 0 ? look.bloom.threshold : -1)
+        .f('uKnee', 0.25)
       this.bindTex(0, prev)
       this.draw()
       prev = t.tex
@@ -721,7 +724,7 @@ export class Compositor {
       .i('uScene', 0)
       .i('uBloom', 1)
       .f('uScale', scale)
-      .f('uBloomStrength', bloomOn ? look.bloom.strength * scale : 0)
+      .f('uBloomStrength', bloomOn ? look.bloom.strength : 0)
       .f('uRes', this.width, this.height)
       .f('uUnit', opts.unit)
       .f('uExposure', look.grade.exposure)

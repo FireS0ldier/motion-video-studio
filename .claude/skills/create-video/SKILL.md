@@ -26,6 +26,8 @@ npx mvs doctor
 npx mvs new <id> --title "<Title>" [--format vertical]
 ```
 
+Phone app promo from screenshots (icon intro, iPhone tour, gallery, store buttons): `npx mvs new <id> --template app [--language de]`. Put the screenshots in `assets/screens/`, the icon in `assets/brand/icon.png`, fill in `app.ts` (one entry per feature with `change`, `tap`, `scroll`, `highlight`) and the colors in `brand.ts`, then continue with section 3 (Verify) below. It is music-only and timed in seconds; a voiceover is optional (rename `script.example.md` to `script.md`, then steps 4–5). Options: docs/kit-and-templates.md, "App promos".
+
 1. `projects/<id>/script.md` — sections `## Name {#id}`, ~150 words/min, hook first, CTA last, `{display|spoken}` for numbers/URLs. See docs/script-format.md.
 2. `projects/<id>/brand.ts` — colors, gradients, logo, `motion: motionPresets.<x>`, fonts.
 3. Assets into `projects/<id>/assets/{screens,recordings,brand,audio}`. No screenshots: draw UI with the kit or build an HTML mock and capture it (see `projects/orbit-launch/assets-src/make-assets.ts`).
@@ -33,12 +35,12 @@ npx mvs new <id> --title "<Title>" [--format vertical]
 5. `npx mvs align <id>` then `npx mvs analyze <id>`.
 6. Scenes in `projects/<id>/scenes/` (templates first, custom scenes for the hook and hero moment; see docs/kit-and-templates.md, docs/scene-api.md) and `timeline.ts` (`section('id')`, `cut('phrase')`, varied transitions, last entry `end: end(2)`).
 
-## 3. Verify (do not skip)
+## 3. Verify
 
 ```bash
 npm run typecheck
 npx mvs check <id>                 # fix every error; resolve warnings
-npx mvs review <id>                # then LOOK at out/<id>/review/*.png
+npx mvs review <id>                # then look at out/<id>/review/*.png
 npx mvs still <id> --t <s>         # look at specific moments
 npx mvs render <id> --draft        # sample frames: ffmpeg -ss <t> -i out/<id>/<id>-draft.mp4 -frames:v 1 x.png
 ```
