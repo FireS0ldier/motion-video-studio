@@ -25,7 +25,7 @@ import type { Graphics } from '../gfx/graphics.ts'
 import { background, type BackgroundOptions } from '../kit/backgrounds.ts'
 import { drift } from '../kit/camera.ts'
 import { IPHONE_ASPECT, iphone, iphoneGeometry, type IPhoneFinish } from '../kit/iphone.ts'
-import { responsive } from '../kit/layout.ts'
+import { responsive, space, type SpaceToken } from '../kit/layout.ts'
 import { appIcon, changeFrame, changeLength, momentum, spotlight, storeBadge, touch, type ScreenChange, type ScreenPlacement } from '../kit/mobile.ts'
 import { pill } from '../kit/ui.ts'
 import { ease } from '../motion/easing.ts'
@@ -273,7 +273,7 @@ export function appTour(o: AppTourOptions): SceneDefinition {
         y -= dy * zoom * zp
         if (!portrait) {
           // keep the zoomed phone out of the headline column
-          const half = (local.body.w * zoom) / 2 + 32 * s
+          const half = (local.body.w * zoom) / 2 + space(f, 'lg')
           x = side === 'right' ? Math.max(x, area.x + area.w * 0.44 + half) : Math.min(x, area.x + area.w * 0.56 - half)
         }
         rotY *= 1 - zp
@@ -365,10 +365,13 @@ export function appTour(o: AppTourOptions): SceneDefinition {
       const tx = portrait ? f.stage.cx : side === 'right' ? area.x : area.x + area.w * 0.56
       const align = portrait ? 'center' : 'left'
       const subSize = 30 * s
+      const sp = (t: SpaceToken) => space(f, t)
+      // spacing from the brand's doubling scale: eyebrow →md→ title →md→ subtitle, dots →xl→ below
+      const eyebrowH = g.measure('A', { style: 'eyebrow', size: 22 * s }).h
       const blockH = (st: AppStep) =>
-        (st.eyebrow ? 48 * s : 0) +
+        (st.eyebrow ? eyebrowH + sp('md') : 0) +
         g.measure(st.title, { style: 'h2', size: titleSize, maxWidth: tw }).h +
-        (st.subtitle ? g.measure(st.subtitle, { style: 'body', size: subSize, maxWidth: tw }).h + 24 * s : 0)
+        (st.subtitle ? sp('md') + g.measure(st.subtitle, { style: 'body', size: subSize, maxWidth: tw }).h : 0)
       const tallest = Math.max(...o.steps.map(blockH))
       const textY = portrait ? area.y + area.h * 0.13 : f.stage.cy
       // in 9:16 the zoomed phone covers the headline band: fade it out meanwhile
@@ -379,35 +382,35 @@ export function appTour(o: AppTourOptions): SceneDefinition {
         if (f.t < tIn - 0.05 || f.t > tOut + 0.6) return
         const exit = tOut === Infinity ? false : { at: { at: tOut }, duration: 0.25 }
         const m = g.measure(st.title, { style: 'h2', size: titleSize, maxWidth: tw })
-        const eyebrowH = st.eyebrow ? 48 * s : 0
         const sm = st.subtitle ? g.measure(st.subtitle, { style: 'body', size: subSize, maxWidth: tw }) : null
         const total = blockH(st)
         g.group({ opacity: textFade }, () => {
           let y = textY - total / 2
           if (st.eyebrow) {
-            g.text(st.eyebrow, { x: tx, y: y + 14 * s, style: 'eyebrow', size: 22 * s, color: 'accent', align, anim: { preset: 'fade', at: { at: tIn - 0.08 }, exit } })
-            y += eyebrowH
+            g.text(st.eyebrow, { x: tx, y: y + eyebrowH / 2, style: 'eyebrow', size: 22 * s, color: 'accent', align, anim: { preset: 'fade', at: { at: tIn - 0.08 }, exit } })
+            y += eyebrowH + sp('md')
           }
           g.text(st.title, { x: tx, y: y + m.h / 2, style: 'h2', size: titleSize, align, maxWidth: tw, anim: { at: { at: tIn }, exit } })
           y += m.h
-          if (st.subtitle && sm) g.text(st.subtitle, { x: tx, y: y + 24 * s + sm.h / 2, style: 'body', size: subSize, color: 'muted', align, maxWidth: tw, anim: { preset: 'fade', at: { at: tIn + 0.15 }, exit } })
+          if (st.subtitle && sm) g.text(st.subtitle, { x: tx, y: y + sp('md') + sm.h / 2, style: 'body', size: subSize, color: 'muted', align, maxWidth: tw, anim: { preset: 'fade', at: { at: tIn + 0.15 }, exit } })
         })
       })
 
       // page dots
       if (o.steps.length > 1) {
         const n = o.steps.length
-        const gap = 20 * s
-        // below the tallest headline block, so no step's text runs into them
-        const dotsY = textY + Math.max(portrait ? 120 * s : 210 * s, tallest / 2 + 44 * s)
+        // dots sm (8) wide and tall, the current one lg (32) wide, sm apart; xl below the tallest headline
+        const dot = sp('sm')
+        const gap = sp('sm')
+        const dotsY = textY + tallest / 2 + sp('xl')
         const appear = clamp01((f.t - (f.start + 0.6)) / 0.4) * textFade
-        const startX = portrait ? f.stage.cx - ((n - 1) * gap) / 2 - 12 * s : tx
-        let xx = startX
+        const rowW = (n - 1) * dot + sp('lg') + (n - 1) * gap // two dots in change share one active width
+        let xx = portrait ? f.stage.cx - rowW / 2 : tx
         for (let k = 0; k < n; k++) {
           const on = k === cur ? ease('smooth')(clamp01(since / 0.35)) : k === cur - 1 ? 1 - ease('smooth')(clamp01(since / 0.35)) : 0
-          const w = lerp(8, 32, on) * s
-          g.rect({ x: xx + w / 2, y: dotsY, w, h: 8 * s, radius: 'pill', fill: on > 0.5 ? 'primary' : alpha(g.color('text'), 0.25), opacity: appear })
-          xx += w + gap - 8 * s
+          const w = lerp(dot, sp('lg'), on)
+          g.rect({ x: xx + w / 2, y: dotsY, w, h: dot, radius: 'pill', fill: on > 0.5 ? 'primary' : alpha(g.color('text'), 0.25), opacity: appear })
+          xx += w + gap
         }
       }
     },
@@ -458,14 +461,21 @@ export function appIntro(o: AppIntroOptions): SceneDefinition {
       const t0 = when(f, o.at, o.app, 0.15)
       const e = spring(f.t - t0, { stiffness: 150, damping: 14 })
       const size = (portrait ? 300 : 240) * s
-      const iy = f.stage.cy - (o.tagline ? 110 : 80) * s
+      // icon →lg→ name →md→ tagline, centred as one block
+      const nameSize = g.brand.type.h1!.size * s
+      const tagSize = g.brand.type.h3!.size * s
+      const tagW = f.stage.title.w * 0.8
+      const nameH = g.measure(o.app, { style: 'h1', size: nameSize }).h
+      const tagH = o.tagline ? g.measure(o.tagline, { style: 'h3', size: tagSize, maxWidth: tagW }).h : 0
+      const total = size + space(f, 'lg') + nameH + (o.tagline ? space(f, 'md') + tagH : 0)
+      const iy = f.stage.cy - total / 2 + size / 2
       g.glow({ x: f.stage.cx, y: iy, r: size * 1.6, color: g.color('primary'), intensity: 0.55 * clamp01(e) })
-      g.layer({ w: size * 1.6, h: size * 1.6, x: f.stage.cx, y: iy + (1 - Math.min(1, e)) * 60 * s, z: (1 - Math.min(1, e)) * 300, rotateX: (1 - e) * 30, scale: lerp(0.6, 1, e), opacity: clamp01(e * 2), pad: 60, light: 0.4 }, (lg) =>
+      g.layer({ w: size * 1.6, h: size * 1.6, x: f.stage.cx, y: iy + (1 - Math.min(1, e)) * space(f, 'xl'), z: (1 - Math.min(1, e)) * 300, rotateX: (1 - e) * 30, scale: lerp(0.6, 1, e), opacity: clamp01(e * 2), pad: 60, light: 0.4 }, (lg) =>
         appIcon(lg, { x: size * 0.8, y: size * 0.8, size, src: o.icon, name: o.app }),
       )
-      const nameY = iy + size / 2 + 90 * s
-      g.text(o.app, { x: f.stage.cx, y: nameY, style: 'h1', size: g.brand.type.h1!.size * s, anim: { preset: 'mask', at: { at: t0 + 0.35 } } })
-      if (o.tagline) g.text(o.tagline, { x: f.stage.cx, y: nameY + 90 * s, style: 'h3', size: g.brand.type.h3!.size * s, color: 'muted', maxWidth: f.stage.title.w * 0.8, anim: { preset: 'rise', at: { at: t0 + 0.65 } } })
+      const nameY = iy + size / 2 + space(f, 'lg') + nameH / 2
+      g.text(o.app, { x: f.stage.cx, y: nameY, style: 'h1', size: nameSize, anim: { preset: 'mask', at: { at: t0 + 0.35 } } })
+      if (o.tagline) g.text(o.tagline, { x: f.stage.cx, y: nameY + nameH / 2 + space(f, 'md') + tagH / 2, style: 'h3', size: tagSize, color: 'muted', maxWidth: tagW, anim: { preset: 'rise', at: { at: t0 + 0.65 } } })
     },
     cues(c) {
       const t0 = cueWhen(c, o.at, o.app, 0.15)
@@ -518,7 +528,7 @@ export function appGallery(o: AppGalleryOptions): SceneDefinition {
             w: lw,
             h: bodyH,
             x: f.stage.cx + k * geo.body.w * (portrait ? 0.62 : 0.7),
-            y: cy + Math.abs(k) * 26 * s + (1 - e) * f.stage.h * 0.3,
+            y: cy + Math.abs(k) * space(f, 'lg') + (1 - e) * f.stage.h * 0.3,
             z: 180 * Math.abs(k),
             rotateY: -13 * k,
             rotateZ: 1.6 * k,
@@ -535,9 +545,15 @@ export function appGallery(o: AppGalleryOptions): SceneDefinition {
         )
       }
       if (o.title) {
-        const ty = portrait ? area.y + area.h * 0.12 : area.y + 70 * s
-        if (o.eyebrow) g.text(o.eyebrow, { x: f.stage.cx, y: ty - 50 * s, style: 'eyebrow', size: 22 * s, color: 'accent', anim: { preset: 'fade', at: 0.2 } })
-        g.text(o.title, { x: f.stage.cx, y: ty + 10 * s, style: 'h2', size: g.brand.type.h2!.size * s, maxWidth: area.w * 0.9, anim: { at: 0.3 } })
+        // eyebrow →md→ title, from lg below the top of the title-safe area
+        let ty = portrait ? area.y + area.h * 0.08 : area.y + space(f, 'lg')
+        if (o.eyebrow) {
+          const eh = g.measure(o.eyebrow, { style: 'eyebrow', size: 22 * s }).h
+          g.text(o.eyebrow, { x: f.stage.cx, y: ty + eh / 2, style: 'eyebrow', size: 22 * s, color: 'accent', anim: { preset: 'fade', at: 0.2 } })
+          ty += eh + space(f, 'md')
+        }
+        const th = g.measure(o.title, { style: 'h2', size: g.brand.type.h2!.size * s, maxWidth: area.w * 0.9 }).h
+        g.text(o.title, { x: f.stage.cx, y: ty + th / 2, style: 'h2', size: g.brand.type.h2!.size * s, maxWidth: area.w * 0.9, anim: { at: 0.3 } })
       }
     },
     cues: (c) => [c.cue('whoosh', { at: c.start + 0.25 }, { gain: -12, align: 'peak' })],
@@ -570,35 +586,48 @@ export function appCta(o: AppCtaOptions): SceneDefinition {
       const { s } = responsive(f.stage)
       const e = spring(f.lt - 0.15, { stiffness: 170, damping: 13 })
       const size = 170 * s
-      const lines = 1 + (o.subtitle ? 1 : 0) // the title (or the app name) is always drawn
-      let y = f.stage.cy - (lines * 50 + (badges.length ? 70 : 0) + 120) * s
+      const sp = (t: SpaceToken) => space(f, t)
+      // icon →lg→ title →md→ subtitle →xl→ badges →lg→ URL, centred as one block
+      const title = o.title ?? o.app
+      const titleSize = g.brand.type.h1!.size * s * 0.9
+      const subSize = g.brand.type.h3!.size * s
+      const titleH = g.measure(title, { style: 'h1', size: titleSize, maxWidth: f.stage.title.w * 0.9 }).h
+      const subH = o.subtitle ? g.measure(o.subtitle, { style: 'h3', size: subSize, maxWidth: f.stage.title.w * 0.8 }).h : 0
+      const badgeH = 64 * s
+      const urlH = o.url ? 28 * s * 1.9 : 0
+      const total =
+        size + sp('lg') + titleH + (o.subtitle ? sp('md') + subH : 0) + (badges.length ? sp('xl') + badgeH : 0) + (o.url ? (badges.length ? sp('lg') : sp('xl')) + urlH : 0)
+      let y = f.stage.cy - total / 2 + size / 2
       g.glow({ x: f.stage.cx, y, r: size * 1.4, color: g.color('primary'), intensity: 0.4 * clamp01(e) })
       g.group({ x: f.stage.cx, y, scale: lerp(0.5, 1, e), opacity: clamp01(e * 2) }, () => appIcon(g, { x: 0, y: 0, size, src: o.icon, name: o.app }))
-      y += size / 2 + 80 * s
-      g.text(o.title ?? o.app, { x: f.stage.cx, y, style: 'h1', size: g.brand.type.h1!.size * s * 0.9, maxWidth: f.stage.title.w * 0.9, anim: { preset: 'mask', at: 0.35 } })
-      y += 80 * s
+      y += size / 2 + sp('lg')
+      g.text(title, { x: f.stage.cx, y: y + titleH / 2, style: 'h1', size: titleSize, maxWidth: f.stage.title.w * 0.9, anim: { preset: 'mask', at: 0.35 } })
+      y += titleH
       if (o.subtitle) {
-        g.text(o.subtitle, { x: f.stage.cx, y, style: 'h3', size: g.brand.type.h3!.size * s, color: 'muted', maxWidth: f.stage.title.w * 0.8, anim: { preset: 'rise', at: 0.5 } })
-        y += 90 * s
+        y += sp('md')
+        g.text(o.subtitle, { x: f.stage.cx, y: y + subH / 2, style: 'h3', size: subSize, color: 'muted', maxWidth: f.stage.title.w * 0.8, anim: { preset: 'rise', at: 0.5 } })
+        y += subH
       }
       if (badges.length) {
-        const h = 64 * s
+        y += sp('xl')
+        const h = badgeH
         const widths = badges.map((b) => (typeof b === 'string' ? h * 3.1 : (() => { const sz = g.assets.size(b.src); return sz ? (h * sz[0]) / sz[1] : h * 3 })()))
-        const gap = 24 * s
+        const gap = sp('md')
         let x = f.stage.cx - (widths.reduce((a, w) => a + w, 0) + gap * (badges.length - 1)) / 2
         badges.forEach((b, i) => {
           const p = ease('expoOut')(clamp01((f.lt - 0.8 - i * 0.12) / 0.5))
           const w = widths[i]!
-          g.group({ y: (1 - p) * 24 * s, opacity: p }, () =>
+          g.group({ y: (1 - p) * sp('md'), opacity: p }, () =>
             storeBadge(g, { x: x + w / 2, y: y + h / 2, h, store: typeof b === 'string' ? b : b.store, src: typeof b === 'string' ? undefined : b.src, language: o.language }),
           )
           x += w + gap
         })
-        y += h + 60 * s
+        y += h
       }
       if (o.url) {
+        y += badges.length ? sp('lg') : sp('xl')
         const p = ease('expoOut')(clamp01((f.lt - 1.2) / 0.5))
-        g.group({ opacity: p, y: (1 - p) * 14 * s }, () => pill(g, { x: f.stage.cx, y, label: o.url!, icon: 'arrow-up-right', size: 28 * s }))
+        g.group({ opacity: p, y: (1 - p) * sp('md') }, () => pill(g, { x: f.stage.cx, y: y + urlH / 2, label: o.url!, icon: 'arrow-up-right', size: 28 * s }))
       }
     },
     cues: (c) => [c.cue('pop', 0.15, { gain: -8 }), ...(badges.length ? [c.cue('shimmer', 0.8, { gain: -15 })] : [])],

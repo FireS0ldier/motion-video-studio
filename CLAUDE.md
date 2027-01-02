@@ -79,9 +79,9 @@ export default defineScene({
     g.camera(kit.drift(f))                        // keep shots alive: slow push + float
     const { s } = kit.responsive(f.stage)         // size multiplier for any format
     const w = Math.min(1200 * s, f.stage.title.w), h = w * 0.62   // scales with the format, stays in the frame
-    const y = f.stage.cy + 90 * s                 // browser centre; the headline sits above it
-    g.text('Every metric. **Live.**', {
-      x: f.stage.cx, y: y - h / 2 - 70 * s, style: 'h1', size: 96 * s,
+    const y = f.stage.cy + kit.space(f, 'xl')     // browser centre; the headline sits above it
+    g.text('Every metric. **Live.**', {            // gaps come from the spacing scale (2, 4, 8, 16, 32, 64 …)
+      x: f.stage.cx, y: y - h / 2 - kit.space(f, 'lg'), valign: 'bottom', style: 'h1', size: 96 * s,
       anim: { preset: 'mask', sync: 'voice' },     // each word appears when spoken
     })
     const p = f.in('dashboard', 0.7)              // 0..1 when "dashboard" is spoken
@@ -97,7 +97,7 @@ export default defineScene({
 ### Rules
 
 1. **Pure function of `f`.** No `Math.random()` (use `f.rand()`), no `Date.now()`, no timers, no module-level mutable state, no async work in `render`.
-2. **No magic numbers for layout.** Use `f.stage` (`w, h, cx, cy, safe, title, portrait`) and `kit.responsive(f.stage).s` so the scene works in 16:9, 9:16 and 1:1.
+2. **No magic numbers for layout.** Use `f.stage` (`w, h, cx, cy, safe, title, portrait`) and `kit.responsive(f.stage).s` so the scene works in 16:9, 9:16 and 1:1. Gaps between elements come from the doubling spacing scale: `kit.space(f, 'md')` (`xxs` 2, `xs` 4, `sm` 8, `md` 16, `lg` 32, `xl` 64, `xxl` 128, `xxxl` 256 px at 1080p).
 3. **Positions are centers.** `x, y` of rects, images, layers, text are centers unless `anchor` / `align` say otherwise.
 4. **Anchor to the voice, not to seconds,** whenever something relates to a spoken word: `f.in('phrase')`, `anim: { at: 'phrase' }`, `sync: 'voice'`, `f.word('x').end`. Numbers are local seconds since the scene start.
 5. **Keep text inside `f.stage.title`** (title-safe). `mvs check` reports text leaving the frame.
@@ -127,6 +127,7 @@ Read `docs/motion-guide.md` once. The essentials:
 - **Timing:** visuals lead the voice by ~0.1–0.2 s; hold text long enough to read (≥ 0.3 s per word on screen); cut in pauses (`cut()` does this).
 - **Always alive:** subtle camera drift (`kit.drift`), parallax depth, ambient particles/light — but no constant busy motion.
 - **Depth:** 3D layers with `light`, shadows (`shadow: 'lg'`), DOF/blur for background planes, glows for emphasis.
+- **Spacing:** every gap is a step of the doubling scale (`kit.space`); grouped items sit closer than separate groups, so the layout reads without lines or boxes.
 - **Typography:** use the type scale (`hero/h1/h2/h3/body/label/caption/eyebrow`), ≤ 2 type sizes per scene, ≤ 8 words per headline line, accent (`**word**`) for the key word only.
 - **Transitions with intent:** `zoom` into a reveal, `slide/push` between related steps, `whip` for energy, `glitch` sparingly, `iris/fade` for endings, hard `cut` for punchy beats. Vary them; don't use the same one every time.
 - **Contrast and safe areas:** text on busy backgrounds gets a panel or darker plane; keep text in title-safe.

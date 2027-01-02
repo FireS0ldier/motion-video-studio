@@ -7,6 +7,7 @@ import { activeAt, defineTimeline, normalizeTransition, resolveTimeline } from '
 import { estimateTiming, Timing } from '../../engine/core/timing.ts'
 import { parseScript } from '../../engine/core/script.ts'
 import { AudioFeatures } from '../../engine/core/audio-features.ts'
+import { space, SPACE_TOKENS } from '../../engine/kit/layout.ts'
 
 const script = `## a {#a}
 First part of the story. It has two sentences.
@@ -139,5 +140,27 @@ describe('frame context', () => {
     expect(f.word('zzz').start).toBe(1)
     expect(warnings.length).toBe(1)
     expect(f.rand('k')()).toBe(make(2).rand('k')())
+  })
+})
+
+describe('spacing scale', () => {
+  it('doubles from step to step by default', () => {
+    const steps = SPACE_TOKENS.map((t) => defaultBrand.space[t])
+    expect(steps).toEqual([2, 4, 8, 16, 32, 64, 128, 256])
+  })
+  it('scales with the format like the type scale', () => {
+    const land = { stage: makeStage({ width: 1920, height: 1080, fps: 60 }), brand: defaultBrand }
+    const vert = { stage: makeStage({ width: 1080, height: 1920, fps: 60 }), brand: defaultBrand }
+    const uhd = { stage: makeStage({ width: 3840, height: 2160, fps: 60 }), brand: defaultBrand }
+    expect(space(land, 'md')).toBe(16)
+    expect(space(land)).toBe(16)
+    expect(space(vert, 'lg')).toBeCloseTo(32 * 0.72, 9)
+    expect(space(uhd, 'xl')).toBe(128)
+  })
+  it('follows a brand override and rejects unknown steps', () => {
+    const b = defineBrand({ name: 'X', space: { md: 20 } })
+    expect(space({ stage: makeStage({ width: 1920, height: 1080, fps: 60 }), brand: b }, 'md')).toBe(20)
+    expect(b.space.lg).toBe(32)
+    expect(() => space({ stage: makeStage({ width: 1920, height: 1080, fps: 60 }), brand: b }, 'huge' as never)).toThrow(/unknown step/)
   })
 })

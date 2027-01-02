@@ -3,7 +3,7 @@
  * without magic numbers.
  */
 
-import type { Rect, Stage } from '../core/types.ts'
+import type { Brand, Rect, Stage } from '../core/types.ts'
 
 export interface Responsive {
   /** Size multiplier for type and UI (1 at 1920x1080; larger on 4K-native, ≥0.72 on mobile formats). */
@@ -13,6 +13,23 @@ export interface Responsive {
   landscape: boolean
   /** Content area (title-safe). */
   area: Rect
+}
+
+/** A step of the spacing scale (`brand.space`). */
+export type SpaceToken = keyof Brand['space']
+
+/** The spacing scale's steps, smallest first. */
+export const SPACE_TOKENS: readonly SpaceToken[] = ['xxs', 'xs', 'sm', 'md', 'lg', 'xl', 'xxl', 'xxxl']
+
+/**
+ * A gap from the brand's spacing scale, in pixels for this format: the 1080p
+ * value (default 2, 4, 8, 16, 32, 64, 128, 256; each step doubles) times
+ * `responsive(f.stage).s`. Use it for every distance between elements.
+ */
+export function space(f: { stage: Stage; brand: Brand }, token: SpaceToken = 'md'): number {
+  const v = f.brand.space[token]
+  if (typeof v !== 'number') throw new Error(`kit.space: unknown step "${String(token)}" (${SPACE_TOKENS.join(', ')})`)
+  return v * responsive(f.stage).s
 }
 
 export function responsive(stage: Stage): Responsive {

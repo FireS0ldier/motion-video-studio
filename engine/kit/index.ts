@@ -7,7 +7,7 @@
  *   kit.browser(g, { x, y, w, h, url: 'app.orbit.dev' }, (screen) => g.image('screens/dashboard.png', { ... }))
  */
 
-export { responsive, row, grid, split, center, fitBox, inset, type Responsive } from './layout.ts'
+export { responsive, space, SPACE_TOKENS, row, grid, split, center, fitBox, inset, type Responsive, type SpaceToken } from './layout.ts'
 export { background, meshGradient, gridLines, dots, aurora, particles, sheen, type BackgroundOptions, type BackgroundKind } from './backgrounds.ts'
 export { browser, phone, glass, type BrowserOptions, type PhoneOptions } from './devices.ts'
 export { iphone, iphoneGeometry, iphoneHeightForWidth, IPHONE_ASPECT, type IPhoneOptions, type IPhoneGeometry, type IPhoneFinish } from './iphone.ts'

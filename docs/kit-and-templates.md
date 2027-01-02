@@ -20,6 +20,7 @@ Kit components are positioned by their **center**, read time from `g.f`, use bra
 | Function | Returns |
 | --- | --- |
 | `kit.responsive(f.stage)` | `{ s, portrait, square, landscape, area }` — `s` is the size multiplier vs. 1080p (0.72–2), `area` the title-safe rect |
+| `kit.space(f, 'md')` | A gap from the brand's doubling spacing scale for this format: `xxs` 2, `xs` 4, `sm` 8, `md` 16, `lg` 32, `xl` 64, `xxl` 128, `xxxl` 256 (px at 1080p, times `s`) |
 | `kit.row(n, { x, w, gap?, item? })` | x centers of `n` items in a row |
 | `kit.grid(n, cols, rect, gap?)` | `n` cell rects |
 | `kit.split(rect, ratio, gap, vertical)` | Two rects (e.g. text | media; stacked on portrait) |
@@ -29,7 +30,7 @@ Kit components are positioned by their **center**, read time from `g.f`, use bra
 
 ```ts
 const { s, portrait } = kit.responsive(f.stage)
-const [text, media] = kit.split(f.stage.title, portrait ? 0.35 : 0.42, 60 * s, portrait)
+const [text, media] = kit.split(f.stage.title, portrait ? 0.35 : 0.42, kit.space(f, 'xl'), portrait)
 ```
 
 ### Backgrounds
