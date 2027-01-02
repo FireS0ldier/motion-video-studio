@@ -6,7 +6,7 @@
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { tourTimes, type AppStep } from '../../engine/templates/app.ts'
@@ -28,6 +28,8 @@ function size(file: string): [number, number] {
   const s = JSON.parse(r.stdout).streams[0] as { width: number; height: number }
   return [s.width, s.height]
 }
+
+const gray = (file: string) => spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 64 * 1024 * 1024 }).stdout as Buffer
 
 function contrast(file: string): number {
   const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 64 * 1024 * 1024 })
@@ -119,6 +121,23 @@ describe('app promo template', () => {
     expect(c.out).toContain('No errors (0 warning(s))')
     const st = mvs('still', ID_DE, '--t', T.cta.toFixed(2), '--scale', '0.25', '--out', `out/${ID_DE}/cta`)
     expect(st.code, st.out).toBe(0)
+  })
+
+  it('keeps the same brightness with and without motion blur (no flicker)', () => {
+    // strong bloom on light screenshots: accumulated frames used to bloom weaker than
+    // single-sample ones, so videos flickered where the sample count changed
+    const brand = join(ROOT, 'projects', ID, 'brand.ts')
+    writeFileSync(brand, readFileSync(brand, 'utf8').replace(/bloom: \{[^}]*\}/, 'bloom: { strength: 0.35, radius: 0.7, threshold: 0.75 }'))
+    const t = T.rest.toFixed(2)
+    for (const n of ['1', '4']) {
+      const r = mvs('still', ID, '--t', t, '--scale', '0.5', '--samples', n, '--out', `out/${ID}/mb${n}`)
+      expect(r.code, r.out).toBe(0)
+    }
+    const a = gray(join(OUT, 'mb1', pngs(join(OUT, 'mb1'))[0]!))
+    const b = gray(join(OUT, 'mb4', pngs(join(OUT, 'mb4'))[0]!))
+    let sum = 0
+    for (let i = 0; i < a.length; i++) sum += Math.abs(a[i]! - b[i]!)
+    expect(sum / a.length).toBeLessThan(1)
   })
 
   it('--force replaces a project without leaving the old template behind', () => {

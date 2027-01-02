@@ -21,7 +21,8 @@ export default defineBrand({
   },
   motion: motionPresets.smooth,
   look: {
-    bloom: { strength: 0.35, radius: 0.7, threshold: 0.75 },
+    // gentle, high-threshold bloom: light app screenshots keep their contrast
+    bloom: { strength: 0.2, radius: 0.7, threshold: 0.9 },
     grain: { amount: 0.025, size: 1.2 },
     vignette: { strength: 0.3, softness: 0.65 },
   },

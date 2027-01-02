@@ -77,7 +77,7 @@ Vary them, but keep a family (e.g. pushes for steps, one zoom for the reveal, an
 - **Microinteractions sell interactivity:** cursor paths with eased arcs (`kit.cursorPath`), button press states, toggles, toasts, numbers ticking, charts drawing in.
 - Cursor clicks get a sound (`click`) and a visual response within 100 ms.
 - Recordings: trim to the action; speed up boring parts (`rate: 1.5–2`).
-- **Phone app promos** (`T.appPromo`): one phone that stays on screen while its screens change is calmer and clearer than a new phone per scene. Give every screen at least 1.2 s of rest before the next action (2 s when the headline changes too); at most one tap, highlight or scroll per screen; keep the rest tilt ≤ 20° so the screen stays readable; never draw a second status bar or Dynamic Island over real screenshots.
+- **Phone app promos** (`T.appPromo`): one phone that stays on screen while its screens change is calmer and clearer than a new phone per scene. Give every screen at least 1.2 s of rest before the next action (2 s when the headline changes too); at most one tap, highlight or scroll per screen; keep the rest tilt ≤ 20° so the screen stays readable; never draw a second status bar or Dynamic Island over real screenshots. Light screenshots need a gentle bloom (the app template uses strength 0.2, threshold 0.9); the default bloom washes white UI out.
 
 ## 9. Sound
 

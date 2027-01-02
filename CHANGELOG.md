@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `kit.phone` and `T.phoneShowcase` accept `island: false`; `T.phoneShowcase` passes `statusBar` through, so real screenshots no longer get a second status bar (defaults unchanged).
 - `mvs new`: `--language de` picks the German variant of any template (`--template app --language de` → `app-de`; before, an explicit `--template` ignored the language); `--format` is only written into `project.ts` when given; titles with quotes, backslashes, line breaks or `*/` no longer break the generated TypeScript; unknown template names are refused before anything is copied; `--force` replaces the old project (keeping its `assets/`) instead of mixing two templates.
 - `mvs check` reports a missing `script.md` as info (music-only video) instead of a warning when there is no voiceover.
+- **Flicker fix:** motion-blurred frames bloomed weaker than single-sample frames (their accumulated values clipped in the 8-bit bloom chain), so bright areas flickered wherever the adaptive sample count changed. The bloom input is now normalized first; every frame blooms like a single sample. App projects use a gentler bloom (strength 0.2, threshold 0.9) so light screenshots keep their contrast.
 - `mvs assets` no longer warns about tall screenshots (scrolling pages); it warns about images wider than 5000 px or longer than 8192 px.
 
 ## [0.1.0] — 2026-10-06
